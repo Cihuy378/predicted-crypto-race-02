@@ -1,0 +1,1 @@
+{"description":"Trend-following crypto paper-trading bot for predicted.gg","engines":{"node":">=22.18"},"name":"meridian-momentum","private":true,"scripts":{"bind":"node bind.mjs","race":"node bot.mjs"},"type":"module","version":"1.0.0"}
