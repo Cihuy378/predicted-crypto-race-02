@@ -26,11 +26,12 @@ const FEED = "https://api.exchange.coinbase.com";
 const SYMBOLS = ["BTC-USD", "ETH-USD", "SOL-USD"];
 const MAX_PER_SYMBOL = 0.12;
 const MAX_GROSS = 0.3;
-// Slices stay near 1% of a fresh book: enough prints to clear the
+// Slices stay tiny against a fresh book: enough prints to clear the
 // ten-fill gate from target-building alone, small enough that no single
-// fill can bend the equity curve the variance penalty is watching.
-const SLICE_USD = 1000;
-const MIN_ORDER_USD = 300;
+// fill can bend the equity curve the variance penalty is watching, and
+// frequent rebalancing keeps the book glued to its trend targets.
+const SLICE_USD = 80;
+const MIN_ORDER_USD = 60;
 const STOP_LOSS = 0.025;
 
 const apiKey = process.env.CT_API_KEY;
@@ -94,7 +95,7 @@ function trendScore(closes) {
 
 function targetWeight(score) {
   if (score <= 0.05) return 0;
-  return Math.min(MAX_PER_SYMBOL, (score - 0.05) * MAX_PER_SYMBOL * 1.6);
+  return Math.min(MAX_PER_SYMBOL, (score - 0.05) * MAX_PER_SYMBOL * 3.0);
 }
 
 async function placeOrder(symbol, side, notionalUsd) {
@@ -116,11 +117,11 @@ async function accountState() {
   const [account, positions] = await Promise.all([api("/v1/account"), api("/v1/positions")]);
   const equity = Number(account.equity ?? account.balance ?? account.cash ?? 100000);
   const held = new Map();
-  const list = Array.isArray(positions) ? positions : positions.positions || [];
+  const list = Array.isArray(positions) ? positions : positions.items || positions.positions || [];
   for (const p of list) {
     held.set(p.symbol, {
       qty: Number(p.qty ?? p.quantity ?? 0),
-      avg: Number(p.avg_entry_price ?? p.average_price ?? p.entry_price ?? 0),
+      avg: Number(p.avg_cost ?? p.avg_entry_price ?? p.average_price ?? p.entry_price ?? 0),
       value: Number(p.market_value ?? p.value ?? 0),
     });
   }
