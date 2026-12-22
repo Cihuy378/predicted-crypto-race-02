@@ -26,8 +26,11 @@ const FEED = "https://api.exchange.coinbase.com";
 const SYMBOLS = ["BTC-USD", "ETH-USD", "SOL-USD"];
 const MAX_PER_SYMBOL = 0.12;
 const MAX_GROSS = 0.3;
-const SLICE_USD = 2500;
-const MIN_ORDER_USD = 400;
+// Slices stay near 1% of a fresh book: enough prints to clear the
+// ten-fill gate from target-building alone, small enough that no single
+// fill can bend the equity curve the variance penalty is watching.
+const SLICE_USD = 1000;
+const MIN_ORDER_USD = 300;
 const STOP_LOSS = 0.025;
 
 const apiKey = process.env.CT_API_KEY;
